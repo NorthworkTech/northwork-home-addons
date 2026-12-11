@@ -12,7 +12,7 @@
 
 import { readFileSync } from 'node:fs';
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 
 function settings() {
   let opts = {};
@@ -24,7 +24,8 @@ function settings() {
   const supervisor = process.env.SUPERVISOR_TOKEN;
   const server = (opts.northwork_server || process.env.NORTHWORK_SERVER || 'https://home.northwork.app').replace(/\/+$/, '');
   return {
-    token: opts.northwork_token || process.env.NORTHWORK_TOKEN || '',
+    // Pasted tokens often carry spaces, line breaks or quotes; keep only the token itself
+    token: String(opts.northwork_token || process.env.NORTHWORK_TOKEN || '').trim().replace(/^["']|["']$/g, ''),
     server,
     haUrl: supervisor ? 'ws://supervisor/core/websocket' : (process.env.HA_URL || 'http://homeassistant.local:8123').replace(/^http/, 'ws').replace(/\/+$/, '') + (process.env.HA_URL?.endsWith('/api/websocket') ? '' : '/api/websocket'),
     haToken: supervisor || process.env.HA_TOKEN || '',
@@ -143,6 +144,7 @@ class Northwork {
     ws.onclose = (e) => {
       clearInterval(this.ping);
       if (e.code === 4010) return log('This bridge was removed in Northwork Home. Stopping.');
+      if (e.code === 1006 && this.retry === 0) log('Could not reach Northwork Home, or the token was refused. If this keeps happening, create a new token in Northwork Home.');
       const wait = Math.min(60_000, 1000 * 2 ** this.retry++);
       log(`Northwork Home connection closed (${e.code}); retrying in ${Math.round(wait / 1000)} s`);
       setTimeout(() => this.connect(), wait);
@@ -155,12 +157,18 @@ class Northwork {
 }
 
 export function start(cfg = settings()) {
+  if (!cfg.token) {
+    log('No bridge token yet. In Northwork Home, open Connections, choose Connect Home Assistant and copy the token.');
+    log('Then paste it into this app\'s Configuration tab as northwork_token, select Save, and start the app again.');
+    process.exit(1);
+  }
   if (!/^nwhb_[A-Za-z0-9_-]{20,60}$/.test(cfg.token)) {
-    log('Set the bridge token from Northwork Home (Settings → Connections → Home Assistant) in the add-on options.');
+    log('The bridge token is not valid. It starts with nwhb_. Copy it again from Northwork Home (Connections), paste it into');
+    log('this app\'s Configuration tab as northwork_token, select Save, and start the app again.');
     process.exit(1);
   }
   if (!cfg.haToken) {
-    log('No Home Assistant access. Run as an add-on, or set HA_URL and HA_TOKEN.');
+    log('No Home Assistant access. Run this as a Home Assistant app, or set HA_URL and HA_TOKEN.');
     process.exit(1);
   }
   let registry = new Map();

@@ -1,5 +1,5 @@
 name: Northwork Home Bridge
-version: "1.0.0"
+version: "1.0.1"
 slug: northwork_home_bridge
 description: Connect Home Assistant to Northwork Home, so you can see and control your devices there.
 url: https://github.com/NorthworkTech/northwork-home-addons
