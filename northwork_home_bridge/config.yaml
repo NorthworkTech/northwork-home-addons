@@ -1,0 +1,19 @@
+name: Northwork Home Bridge
+version: "1.0.0"
+slug: northwork_home_bridge
+description: Connect Home Assistant to Northwork Home, so you can see and control your devices there.
+url: https://github.com/NorthworkTech/northwork-home-addons
+arch:
+  - aarch64
+  - amd64
+  - armv7
+init: false
+startup: application
+boot: auto
+homeassistant_api: true
+options:
+  northwork_token: ""
+  northwork_server: "https://home.northwork.app"
+schema:
+  northwork_token: password
+  northwork_server: url
