@@ -1,14 +1,17 @@
-# Northwork Home add-ons for Home Assistant
+# Northwork Home apps for Home Assistant
 
 ## Add the repository
 
-In Home Assistant, go to **Settings → Add-ons → Add-on store**, open the menu, choose **Repositories**, and add:
+This repository holds Home Assistant apps (called add-ons before Home Assistant 2026.2). Add it to the **Apps** store,
+not the Marketplace: the Marketplace installs integrations and cards, not apps.
+
+In Home Assistant, go to **Settings → Apps**, open the app store, choose **Repositories** from the menu, and add:
 
 ```
 https://github.com/NorthworkTech/northwork-home-addons
 ```
 
-## Add-ons
+## Apps
 
 ### Northwork Home Bridge
 
