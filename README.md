@@ -20,3 +20,7 @@ there and use them in Northwork Home scenes, automations and dashboards.
 
 The bridge connects out to Northwork Home, so nothing on your network has to be opened to the internet.
 See [northwork_home_bridge/DOCS.md](northwork_home_bridge/DOCS.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).
